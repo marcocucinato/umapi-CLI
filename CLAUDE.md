@@ -60,7 +60,7 @@ Each script is a thin CLI wrapper: parse args → call `umapi_lib` functions →
 
 **umapi-getgroups.py** — fetches all groups/profiles. Fields: `type`, `groupId`, `groupName`, `memberCount`, `adminGroupName`, `productName`, `licenseQuota`, `singleApp`, `profileGroupName`, `userGroupName`, `contractName`.
 
-**umapi-todb.py** — fetches both users and groups and loads them into a SQLite database (`--db adobe.db`). Creates/replaces `users` and `groups` tables on each run. The `groups` column on each user row is stored as a JSON string (queryable via SQLite's `json_each`). Accepts the same `--group` / `--domain` filters as `umapi-getusers.py`.
+**umapi-todb.py** — fetches both users and groups and appends them to a SQLite database (`--db adobe.db`). Each run shares a UTC ISO 8601 `extracted_at` timestamp across both tables and an `extractions` record, including empty runs. Existing databases gain the timestamp column; legacy rows retain `NULL`. Each extraction is committed atomically. The `groups` column on each user row is stored as a JSON string (queryable via SQLite's `json_each`). Accepts the same user-only `--group` / `--domain` filters as `umapi-getusers.py`. `product_assignments_by_domain` counts profile assignments per extraction/domain/product, and `product_assignments_by_domain_latest` shows only the latest extraction. Membership joins must match extraction timestamps as well as group names.
 
 ### Adding a new command
 

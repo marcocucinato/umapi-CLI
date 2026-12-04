@@ -66,8 +66,8 @@ Private helpers `_normalize_user` and `_normalize_group` define the exact
 field sets returned by `get_users` / `get_groups`. When changing a field,
 update the corresponding `USER_FIELDS` / `GROUP_FIELDS` CSV header list and
 `umapi-todb.py` table definition and insert tuple together. SQLite inserts
-use positional `INSERT INTO ... VALUES (...)`, so tuple order and placeholder
-count must match the table columns.
+use explicit column lists; tuple order and placeholder count must match
+those lists. `extracted_at` is SQLite-only metadata, not a normalized API field.
 
 Exports use UTF-8. JSON preserves list values and non-ASCII characters;
 CSV joins list values with `;`. Keep user group memberships as lists during
@@ -91,13 +91,19 @@ persistence helpers currently live in `umapi-todb.py`.
   `contractName`.
 - **umapi-todb.py** — fetches both users and groups and loads them into a
   SQLite database (`--db adobe.db`, default). It creates missing tables with
-  `CREATE TABLE IF NOT EXISTS`, then replaces rows using `DELETE FROM` and
-  re-insert; it does not drop tables or migrate existing schemas.
+  `CREATE TABLE IF NOT EXISTS`, and appends each extraction with one shared
+  UTC ISO 8601 `extracted_at` timestamp. Older databases gain this column;
+  legacy rows keep a `NULL` timestamp. The `extractions` table records runs,
+  even empty ones. Schema changes, views, and both datasets are committed
+  in one transaction.
   The `groups` column on each user row is stored as a JSON string
   (`json.dumps`), queryable via SQLite's `json_each`. Accepts the same
   `--group`/`--domain` filters as `umapi-getusers.py`; these restrict only
-  users, while the groups export remains unfiltered. A filtered run still
-  replaces all existing user rows.
+  users, while the groups export remains unfiltered. Previous extractions
+  are preserved. `product_assignments_by_domain` counts profile assignments
+  per extraction/domain/product; `product_assignments_by_domain_latest`
+  restricts counts to the latest run. Join memberships to groups within
+  the same extraction to avoid multiplying counts across snapshots.
 
 ### Adding a new command
 

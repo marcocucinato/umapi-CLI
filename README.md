@@ -62,13 +62,46 @@ python umapi-todb.py --config config.json --db adobe.db --group "Group Name" --d
 ```
 
 Filters apply only to users; all groups are always exported.
-**Each run replaces all rows in both tables**, including when user filters
-are specified. Missing tables are created; existing table schemas are not migrated.
+**Each run appends a new extraction without deleting previous rows.**
+All users and groups from a run share an `extracted_at` timestamp stored as
+UTC ISO 8601 text. The `extractions` table records each completed run,
+including runs with no users or groups. Each extraction is saved in one
+transaction.
+
+Existing databases are upgraded automatically by adding `extracted_at` to
+both tables. Previously exported rows are preserved with a `NULL` timestamp
+because their extraction time is unknown.
 
 The `groups` column in the `users` table stores group memberships as a JSON
 array, which can be queried with SQLite's `json_each`:
 
 ```sql
-SELECT u.email, membership.value AS group_name
+SELECT u.extracted_at, u.email, membership.value AS group_name
 FROM users AS u, json_each(u.groups) AS membership;
 ```
+
+The `product_assignments_by_domain` view counts product profile assignments
+by extraction timestamp, user domain, and product:
+
+```sql
+SELECT extracted_at, domain, productName, assignment_count
+FROM product_assignments_by_domain
+ORDER BY extracted_at, domain, productName;
+```
+
+For only the latest extraction, use `product_assignments_by_domain_latest`:
+
+```sql
+SELECT extracted_at, domain, productName, assignment_count
+FROM product_assignments_by_domain_latest
+ORDER BY domain, productName;
+```
+
+Each profile membership counts separately: a user assigned to two profiles
+for the same product contributes two assignments to that product in their
+domain. Memberships are matched to `groups.groupName` within the same
+extraction; groups without a product name are excluded. User filters affect
+only that run's counts. The historical view includes legacy rows under a
+`NULL` timestamp. The latest view shows the most recent extraction, even if
+it has no assignments, and shows legacy counts only until the first
+timestamped extraction is saved.
