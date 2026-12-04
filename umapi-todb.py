@@ -49,7 +49,8 @@ def create_tables(db: sqlite3.Connection) -> None:
             db.execute(f"ALTER TABLE {table} ADD COLUMN extracted_at TEXT")
     db.execute("""
         CREATE TABLE IF NOT EXISTS extractions (
-            extracted_at TEXT PRIMARY KEY NOT NULL
+            extracted_at TEXT PRIMARY KEY NOT NULL,
+            label TEXT
         )
     """)
 
@@ -137,6 +138,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Export Adobe Admin Console users and groups to a SQLite database."
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {umapi_lib.__version__}")
     parser.add_argument("--config", required=True, help="Path to JSON config with client_id/client_secret/org_id.")
     parser.add_argument("--db", default="adobe.db", help="SQLite database file (default: adobe.db).")
     parser.add_argument("--group", default=None, help="Filter users to members of a specific group.")

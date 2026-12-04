@@ -13,6 +13,7 @@ GROUP_FIELDS = [
 
 def main():
     parser = argparse.ArgumentParser(description="Export Adobe Admin Console groups and profiles.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {umapi_lib.__version__}")
     parser.add_argument("--config", required=True, help="Path to JSON config with client_id/client_secret/org_id.")
     parser.add_argument("--out", default="adobe_groups", help="Output file prefix (default: adobe_groups).")
     args = parser.parse_args()

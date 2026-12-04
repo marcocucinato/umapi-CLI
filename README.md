@@ -2,6 +2,21 @@
 
 before starting using the CLI, create a config file based on the config.json template. Pass the config file to the CLI via the --config parameter.
 
+## Version
+
+All commands support `--version` without a config file:
+
+```bash
+python umapi-getusers.py --version
+python umapi-getgroups.py --version
+python umapi-todb.py --version
+```
+
+The version is defined once in `umapi_lib.py` as `__version__` and is
+currently `2.1.0`, corresponding to release tag `v2.1.0`.
+Windows releases package all three commands as standalone executables;
+use the same flags, for example `umapi-todb.exe --version`.
+
 ## umapi-getusers
 Exports users from the console into CSV and JSON files.
 

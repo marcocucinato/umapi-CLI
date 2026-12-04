@@ -5,6 +5,8 @@ from typing import Dict, List, Optional
 
 from umapi_client import Connection, GroupsQuery, OAuthS2S, UsersQuery  # v3 API
 
+__version__ = "2.1.0"
+
 
 def load_config(path: str) -> Dict:
     with open(path, "r", encoding="utf-8") as f:

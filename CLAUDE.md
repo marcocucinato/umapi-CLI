@@ -31,9 +31,10 @@ pip install pyinstaller
 pip install -r requirements.txt
 pyinstaller --onefile umapi-getusers.py
 pyinstaller --onefile umapi-getgroups.py
+pyinstaller --onefile umapi-todb.py
 ```
 
-The CI pipeline (`.github/workflows/build.yml`) runs this on tag push and packages both EXEs plus `config.json` into `windows-exe-{tag}.zip` as a GitHub Release.
+The CI pipeline (`.github/workflows/build.yml`) runs this on tag push and packages all three EXEs plus `config.json` into `windows-exe-{tag}.zip` as a GitHub Release.
 
 ## Architecture
 
@@ -84,9 +85,13 @@ Test configs with org-specific credentials live in `test/` and are git-ignored f
 
 ## Releasing
 
+`umapi_lib.__version__` defines the application version shared by all three
+commands through `--version` (no config required). Update it to match the
+release tag without its `v` prefix before tagging.
+
 Push a git tag to trigger the GitHub Actions build and create a release:
 
 ```bash
-git tag v1.x.x
-git push origin v1.x.x
+git tag v2.1.0
+git push origin v2.1.0
 ```

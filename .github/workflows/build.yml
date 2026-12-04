@@ -27,6 +27,8 @@ jobs:
 
       - run: pyinstaller --onefile umapi-getgroups.py
 
+      - run: pyinstaller --onefile umapi-todb.py
+
       - name: Create ZIP package
         run: |
           powershell Compress-Archive -Path dist\*.exe, "${{ github.workspace }}\config.json" -DestinationPath dist\windows-exe-${{ github.ref_name }}.zip

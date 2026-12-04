@@ -36,15 +36,15 @@ pip install pyinstaller
 pip install -r requirements.txt
 pyinstaller --onefile umapi-getusers.py
 pyinstaller --onefile umapi-getgroups.py
+pyinstaller --onefile umapi-todb.py
 ```
 
 There is no test suite or linter configured in this repo — do not invent one
 unless asked.
 
 CI (`.github/workflows/build.yml`) runs on tag push (`windows-latest`),
-builds both EXEs via PyInstaller, and zips them with `config.json` into a
-GitHub Release asset named `windows-exe-{tag}.zip`. The SQLite command is
-currently run from source, not packaged by CI.
+builds all three EXEs via PyInstaller, and zips them with `config.json` into a
+GitHub Release asset named `windows-exe-{tag}.zip`.
 
 ## Architecture
 
@@ -131,8 +131,13 @@ a placeholder template.
 
 ## Releasing
 
+`umapi_lib.__version__` is the single source of truth for the application
+version. All three commands expose it through `--version`, without requiring
+`--config`. Update it to match the release tag (without the `v` prefix)
+before tagging.
+
 Push a git tag to trigger the GitHub Actions build and create a release:
 ```bash
-git tag v1.x.x
-git push origin v1.x.x
+git tag v2.1.0
+git push origin v2.1.0
 ```
